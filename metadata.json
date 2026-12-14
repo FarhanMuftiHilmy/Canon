@@ -1,0 +1,8 @@
+{
+  "name": "Canon",
+  "description": "Define the rules. Enforce the standard. Verify the result. An engineering governance platform for AI-assisted software work.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

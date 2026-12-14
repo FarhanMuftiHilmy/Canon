@@ -1,0 +1,289 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Canon user profile and onboarding sentinel.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 512 },
+        "activeWorkspaceId": { "type": "string", "maxLength": 128 },
+        "seeded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Top-level engineering governance boundary containing projects, canons, and audit history.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 400 },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "ownerId", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMember": {
+      "title": "WorkspaceMember",
+      "description": "Member authorization record inside a workspace.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "admin", "maintainer", "viewer"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "workspaceId", "displayName", "role", "joinedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A software repository or engineering service governed by assigned Canons.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 600 },
+        "repositoryUrl": { "type": "string", "maxLength": 300 },
+        "defaultBranch": { "type": "string", "maxLength": 64 },
+        "language": { "type": "string", "maxLength": 48 },
+        "inheritWorkspaceCanons": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "ownerId", "name", "description", "createdAt", "updatedAt"]
+    },
+    "Canon": {
+      "title": "Canon",
+      "description": "A versioned collection of structured engineering rules forming a coherent standard.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 600 },
+        "domain": { "type": "string", "maxLength": 64 },
+        "version": { "type": "string", "maxLength": 24, "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "status": { "type": "string", "enum": ["Draft", "Active", "Deprecated"] },
+        "isTemplate": { "type": "boolean" },
+        "ruleCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "ownerId", "name", "description", "version", "status", "createdAt", "updatedAt"]
+    },
+    "Rule": {
+      "title": "Rule",
+      "description": "An explicit, measurable, independently versioned governance rule inside a Canon.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "canonId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "rationale": { "type": "string", "maxLength": 1200 },
+        "category": { "type": "string", "maxLength": 64 },
+        "severity": { "type": "string", "enum": ["Critical", "High", "Medium", "Low", "Informational"] },
+        "evaluationMethod": { "type": "string", "enum": ["Deterministic", "AI-Assisted", "Manual Review", "Hybrid"] },
+        "scope": { "type": "string", "enum": ["Workspace", "Project", "Directory", "File", "Component"] },
+        "status": { "type": "string", "enum": ["Draft", "Active", "Deprecated"] },
+        "version": { "type": "string", "maxLength": 24, "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "criteria": { "type": "array" },
+        "compliantExample": { "type": "string", "maxLength": 2500 },
+        "nonCompliantExample": { "type": "string", "maxLength": 2500 },
+        "machineConfig": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "canonId", "ownerId", "code", "name", "description", "rationale", "category", "severity", "evaluationMethod", "scope", "status", "version", "createdAt", "updatedAt"]
+    },
+    "RuleVersion": {
+      "title": "RuleVersion",
+      "description": "Immutable historical snapshot of a rule at a specific semantic version.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "canonId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ruleId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "version": { "type": "string", "maxLength": 24, "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "changeSummary": { "type": "string", "maxLength": 400 },
+        "severity": { "type": "string", "enum": ["Critical", "High", "Medium", "Low", "Informational"] },
+        "status": { "type": "string", "enum": ["Draft", "Active", "Deprecated"] },
+        "snapshotName": { "type": "string", "maxLength": 120 },
+        "snapshotDescription": { "type": "string", "maxLength": 1000 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "canonId", "ruleId", "ownerId", "version", "changeSummary", "severity", "status", "createdAt"]
+    },
+    "ProjectCanon": {
+      "title": "ProjectCanon",
+      "description": "Assignment linking a Canon version to a Project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "canonId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pinnedVersion": { "type": "string", "maxLength": 24, "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "enforcementMode": { "type": "string", "enum": ["Blocking", "Advisory"] },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "ownerId", "projectId", "canonId", "pinnedVersion", "enabled", "createdAt", "updatedAt"]
+    },
+    "Evaluation": {
+      "title": "Evaluation",
+      "description": "An evaluation run verifying a project target against assigned Canons and rule versions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectName": { "type": "string", "maxLength": 100 },
+        "target": { "type": "string", "maxLength": 200 },
+        "targetType": { "type": "string", "enum": ["Pull Request", "Commit", "Code Snippet", "Repository Snapshot"] },
+        "overallResult": { "type": "string", "enum": ["Pass", "Fail", "Warning", "Incomplete"] },
+        "status": { "type": "string", "enum": ["Running", "Completed", "Failed"] },
+        "canonVersions": { "type": "array" },
+        "summary": { "type": "object" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "ownerId", "projectId", "target", "overallResult", "status", "summary", "startedAt", "completedAt"]
+    },
+    "Finding": {
+      "title": "Finding",
+      "description": "Individual rule evaluation finding linked to a specific rule ID, version, method, and evidence.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "evaluationId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ruleId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ruleCode": { "type": "string", "maxLength": 32 },
+        "ruleName": { "type": "string", "maxLength": 120 },
+        "ruleVersion": { "type": "string", "maxLength": 24 },
+        "result": { "type": "string", "enum": ["Pass", "Fail", "Warning", "Not Applicable", "Unable to Evaluate"] },
+        "severity": { "type": "string", "enum": ["Critical", "High", "Medium", "Low", "Informational"] },
+        "evaluationMethod": { "type": "string", "enum": ["Deterministic", "AI-Assisted", "Manual Review", "Hybrid"] },
+        "confidence": { "type": "number" },
+        "explanation": { "type": "string", "maxLength": 1500 },
+        "evidence": { "type": "string", "maxLength": 2000 },
+        "location": { "type": "string", "maxLength": 200 },
+        "remediation": { "type": "string", "maxLength": 1200 },
+        "resolutionStatus": { "type": "string", "enum": ["Open", "Resolved", "Accepted", "Requires Review"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "ownerId", "evaluationId", "ruleId", "ruleVersion", "result", "severity", "evaluationMethod", "explanation", "resolutionStatus", "createdAt", "updatedAt"]
+    },
+    "Integration": {
+      "title": "Integration",
+      "description": "External VCS, CI/CD, MCP, or REST API integration configured for a workspace.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provider": { "type": "string", "enum": ["GitHub", "GitLab", "CI/CD", "MCP", "REST API"] },
+        "name": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["Connected", "Configured", "Disconnected"] },
+        "endpointOrTarget": { "type": "string", "maxLength": 300 },
+        "enforcementPolicy": { "type": "string", "enum": ["Blocking", "Advisory", "Read-Only"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "ownerId", "provider", "name", "status", "enforcementPolicy", "createdAt", "updatedAt"]
+    },
+    "AuditEvent": {
+      "title": "AuditEvent",
+      "description": "Immutable governance audit trail event for rule, canon, evaluation, and resolution actions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "action": { "type": "string", "maxLength": 80 },
+        "resourceType": { "type": "string", "enum": ["Workspace", "Project", "Canon", "Rule", "ProjectCanon", "Evaluation", "Finding", "Integration"] },
+        "resourceId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 300 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "ownerId", "actorId", "actorName", "action", "resourceType", "resourceId", "summary", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile with email isolated to owner only."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Workspace root document."
+    },
+    "/workspaces/{workspaceId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Workspace membership and role assignment."
+    },
+    "/workspaces/{workspaceId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Projects inside a workspace."
+    },
+    "/workspaces/{workspaceId}/canons/{canonId}": {
+      "schema": { "$ref": "#/entities/Canon" },
+      "description": "Canons (rule collections) inside a workspace."
+    },
+    "/workspaces/{workspaceId}/canons/{canonId}/rules/{ruleId}": {
+      "schema": { "$ref": "#/entities/Rule" },
+      "description": "Structured rules belonging to a Canon."
+    },
+    "/workspaces/{workspaceId}/canons/{canonId}/rules/{ruleId}/versions/{versionId}": {
+      "schema": { "$ref": "#/entities/RuleVersion" },
+      "description": "Immutable version history snapshots for a rule."
+    },
+    "/workspaces/{workspaceId}/projectCanons/{assignmentId}": {
+      "schema": { "$ref": "#/entities/ProjectCanon" },
+      "description": "Canon-to-project assignments and pinned versions."
+    },
+    "/workspaces/{workspaceId}/evaluations/{evaluationId}": {
+      "schema": { "$ref": "#/entities/Evaluation" },
+      "description": "Evaluation runs against a project target."
+    },
+    "/workspaces/{workspaceId}/evaluations/{evaluationId}/findings/{findingId}": {
+      "schema": { "$ref": "#/entities/Finding" },
+      "description": "Findings produced by an evaluation run."
+    },
+    "/workspaces/{workspaceId}/integrations/{integrationId}": {
+      "schema": { "$ref": "#/entities/Integration" },
+      "description": "Connected source control, CI/CD, MCP, and API integrations."
+    },
+    "/workspaces/{workspaceId}/auditEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AuditEvent" },
+      "description": "Append-only governance audit trail."
+    }
+  }
+}
